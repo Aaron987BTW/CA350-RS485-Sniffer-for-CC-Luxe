@@ -46,9 +46,10 @@ Die Beschriftung TXD/RXD ist je nach Modul unterschiedlich. Kommt nichts an, die
    ESP32_BusNode/
      ESP32_BusNode.ino
      index_html.h
-  ```
+     config.example.h
+   ```
 
-4. Die Header-Datei 'config.h' anpassen 
+4. `config.example.h` nach `config.h` kopieren und dort die WLAN-Daten eintragen. `config.h` steht in der `.gitignore` und darf nicht committet werden.
    ```cpp
    #define STASSID  "DEIN_WLAN";
    #define STAPSK   "DEIN_PASSWORT";
