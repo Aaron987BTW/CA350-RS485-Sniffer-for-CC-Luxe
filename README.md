@@ -47,7 +47,8 @@ Die Beschriftung TXD/RXD ist je nach Modul unterschiedlich. Kommt nichts an, die
      ESP32_BusNode.ino
      index_html.h
   ```
-4. Eine Header-Datei 'config.h' erstellen 
+
+4. Die Header-Datei 'config.h' anpassen 
    ```cpp
    #define STASSID  "DEIN_WLAN";
    #define STAPSK   "DEIN_PASSWORT";
