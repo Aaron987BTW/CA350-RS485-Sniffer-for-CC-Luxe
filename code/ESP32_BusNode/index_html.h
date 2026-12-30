@@ -180,7 +180,7 @@ button:hover{background:#2a2a2a;color:#fff}
   <tr><td class="f">00 A0</td><td class="b">d1 Bit 5</td><td>Betriebsart: gesetzt = Auto (Wochenprogramm), gelöscht = Hand</td><td><span class="ab-b">abgeleitet</span></td></tr>
   <tr><td class="f">00 A0</td><td class="b">d1 Bit 3, Bit 2</td><td>Lüfter-Modus: beide gesetzt = Zu- und Abluft, nur Bit 2 = nur Zuluft, nur Bit 3 = nur Abluft, keines = beide aus</td><td><span class="ok-b">belegt</span></td></tr>
   <tr><td class="f">00 A0</td><td class="b">d1 Bit 1, Bit 0</td><td>Kurzzeitig nach einer Bedienung gesetzt, danach wieder gelöscht</td><td><span class="ab-b">abgeleitet</span></td></tr>
-  <tr><td class="f">00 A0</td><td class="b">d2</td><td>Temperatur, vermutlich Raumtemperatur am CC Luxe</td><td><span class="gu-b">offen</span></td></tr>
+  <tr><td class="f">00 A0</td><td class="b">d2</td><td>Temperatur, vermutlich Raumtemperatur am CC Luxe</td><td><span class="ab-b">abgeleitet</span></td></tr>
   <tr><td class="f">00 99</td><td class="b">d0</td><td>Stufe setzen, <code>01</code> bis <code>04</code> wie oben. In den Mitschnitten nicht enthalten, laut Home-Assistant-Doku erfolgreich getestet</td><td><span class="ok-b">belegt</span></td></tr>
   </table>
   <p>Die Home-Assistant-Doku deutet Bit 7 in d0 als Auto-Flag. Dagegen spricht die Tastenfolge
@@ -188,8 +188,9 @@ button:hover{background:#2a2a2a;color:#fff}
   genau in den drei Auto-Schritten. Über alle Mitschnitte kippte Bit 7 bei neun von neun Stufenwahlen von Hand
   und bei keinem von sechs Wechseln auf Auto. Einmal kippte es zudem sechs Sekunden
   nach dem Verlassen von Auto bei gleicher Stufe. Das erklärt auch die ältere Folge <code>83 04 83 02 83 04</code>.</p>
-  <p>Dieselbe Doku nennt d2 einen Tachowert. d2 bleibt aber zwischen 23,5 und 27,5 Grad, während die
-  Tachobytes in <code>00 86</code> den ganzen Bereich von 0 bis 255 durchlaufen.</p>
+  <p>Dieselbe Doku nennt d2 einen Tachowert. Vom CC Luxe selbst kommen aber nur Werte zwischen 23 und 27,5 Grad,
+  unabhängig vom Tacho. Den Tacho schreibt die Home-Assistant-Bridge in ihre eigenen <code>00 A0</code>. Solche Frames
+  werden im Log gekennzeichnet und verändern die Anzeigen für Betriebsart, Lüfter-Modus und Raum nicht.</p>
   <p>Der CC Luxe wiederholt sein <code>00 A0</code> etwa alle zehn Sekunden. Ein abweichender
   Wert von hier wird also beim nächsten Turnus wieder überschrieben.</p>
 
@@ -207,7 +208,8 @@ button:hover{background:#2a2a2a;color:#fff}
   <p>Eingeschaltet heißt nicht, dass der Kompressor läuft: das entscheidet die Anlage anhand des Komfort-Sollwerts.
   In einem Mitschnitt stand d3 durchgehend auf <code>01</code>, der Kompressor blieb aus.</p>
   <p>Die Home-Assistant-Doku liest <code>82</code> in <code>00 AB</code> d8 als Sperre und <code>8C</code> als Freigabe.
-  Im Mitschnitt springt der Wert ohne Bedienung im Sekundentakt zwischen beiden, die Deutung ist daher nicht gesichert.</p>
+  Im Mitschnitt springt der Wert ohne Bedienung im Sekundentakt zwischen beiden, die Deutung ist daher nicht gesichert.
+  Mit <code>8C</code> sendet auch die Home-Assistant-Bridge ihren Aus-Befehl.</p>
 
   <h3>Lüftermessung und Stufenvorgaben</h3>
   <table><tr><th>Frame</th><th>Byte</th><th>Bedeutung</th><th>Status</th></tr>
@@ -228,8 +230,8 @@ button:hover{background:#2a2a2a;color:#fff}
   <table><tr><th>Frame</th><th>Byte</th><th>Bedeutung</th><th>Status</th></tr>
   <tr><td class="f">00 8A</td><td class="b">d1</td><td>Komfort-Sollwert, Temperatur</td><td><span class="ok-b">belegt</span></td></tr>
   <tr><td class="f">00 8A</td><td class="b">d2</td><td>Dauer Bad-Boost. <code>1E</code> bei 30 Minuten, aber <code>1D</code> bei eingestellten 35 Minuten</td><td><span class="gu-b">offen</span></td></tr>
-  <tr><td class="f">00 8A</td><td class="b">d3, d4</td><td>Konstant <code>0A 1E</code>. Passt zu P25 und P26, Nachlauf Stufe 3 mit 10 und 30 Minuten</td><td><span class="gu-b">offen</span></td></tr>
-  <tr><td class="f">00 8A</td><td class="b">d7</td><td>Konstant <code>0A</code>, Bedeutung unbekannt</td><td><span class="gu-b">offen</span></td></tr>
+  <tr><td class="f">00 8A</td><td class="b">d3, d4</td><td>Lange <code>0A 1E</code>, am 30.12.2026 <code>00 00</code>. Passt zu P25 und P26, Nachlauf Stufe 3 mit 10 und 30 Minuten</td><td><span class="gu-b">offen</span></td></tr>
+  <tr><td class="f">00 8A</td><td class="b">d7</td><td>Lange <code>0A</code>, am 30.12.2026 <code>00</code>. Bedeutung unbekannt</td><td><span class="gu-b">offen</span></td></tr>
   <tr><td class="f">00 8A</td><td class="b">d9</td><td>Filterintervall in Wochen (P24)</td><td><span class="ok-b">belegt</span></td></tr>
   <tr><td class="f">00 8D</td><td class="b">alle</td><td>Schreibt die Parameter, Aufbau wie <code>00 8A</code></td><td><span class="ok-b">belegt</span></td></tr>
   <tr><td class="f">00 AB</td><td class="b">d6</td><td>Komfort-Sollwert in ganzen Grad, Nachkommastelle entfällt</td><td><span class="ok-b">belegt</span></td></tr>
@@ -392,6 +394,13 @@ function rpm(b){ return b ? '~'+Math.round(117187.5/b)+'/min ?' : null; }
 // Senden seine aktuellen Werte spiegeln statt feste zu raten.
 var lastA0 = ['0C','59'];
 
+// Die Home-Assistant-Bridge sendet eigene 00 A0 und setzt in d2 den Tacho der
+// Zuluft statt einer Temperatur ein. Daran wird sie erkannt, sonst wuerden ihre
+// Frames die Anzeigen und lastA0 verfaelschen.
+var tachoSeen = [];
+function noteTacho(b){ if(b && tachoSeen[0]!==b) tachoSeen=[b].concat(tachoSeen).slice(0,2); }
+function isBridgeA0(d){ return d.length>2 && tachoSeen.indexOf(d[2])>=0; }
+
 function decLevels(d){            // 00 88 lesen, 00 8C schreiben
   var r='';
   if(d.length>6) r+=kv('Zuluft', d[3]+'/'+d[4]+'/'+d[5]+'/'+d[6]+'% ?','fan');
@@ -426,7 +435,8 @@ var DECODERS = {
     }
     r+=kv('Wechselbit', d[0]>>7,'gu');
     if(d.length>1 && (d[1]&0x03)) r+=kv('Bedienung', hx(d[1]&0x03),'gu');
-    if(d.length>2) r+=kv('Raum', T(d[2])+' ?','gu');
+    if(isBridgeA0(d)) r+=kv('d2', hx(d[2])+' = Tacho, vermutlich Home Assistant','gu');
+    else if(d.length>2) r+=kv('Raum', T(d[2])+' ?','gu');
     return r;
   },
   '00AA': function(d){
@@ -482,6 +492,8 @@ var DECODERS = {
 };
 
 function updateSensors(cmdKey, d) {
+  if (cmdKey==='0086' && d.length>2) noteTacho(d[2]);
+  if (cmdKey==='00AB' && d.length>4) noteTacho(d[4]);
   if (cmdKey==='0091' && d.length>0) setSensor('s-lvl', levelName(d[0]), 'lvl');
   if (cmdKey==='0086' && d.length>1) {
     setSensor('s-fan-s', d[0]+'%', 'fan');
@@ -501,9 +513,10 @@ function updateSensors(cmdKey, d) {
     if (d.length>6) setSensor('s-ewt', T(d[6]), '');
     setSensor('s-filter', d[0]+' Wo.', 'lvl');
   }
-  if (cmdKey==='00AB' && d.length>3) setSensor('s-ccreq', (d[3]&1)?'ein':'aus', (d[3]&1)?'on':'off');
+  // d8=8C mit d3=00 sendet auch die Bridge, der Wunsch bleibt dann unveraendert.
+  if (cmdKey==='00AB' && d.length>8 && !(d[3]===0 && d[8]===0x8C)) setSensor('s-ccreq', (d[3]&1)?'ein':'aus', (d[3]&1)?'on':'off');
   if ((cmdKey==='008A' || cmdKey==='008D') && d.length>1) setSensor('s-set', T(d[1]), '');
-  if (cmdKey==='00A0' && d.length>2) {
+  if (cmdKey==='00A0' && d.length>2 && !isBridgeA0(d)) {
     setSensor('s-auto', isAuto(d[1])?'Auto':'Hand', 'lvl');
     setSensor('s-mode', fanMode(d[1]), 'lvl');
     setSensor('s-room', T(d[2]), '');

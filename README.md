@@ -112,7 +112,7 @@ In `00 A0` kommen hinzu:
 | d0 Bit 7 | Wechselbit, kippt bei jeder Stufenwahl von Hand | abgeleitet |
 | d1 Bit 5 | gesetzt = Auto, gelöscht = Hand | abgeleitet |
 | d1 Bit 3 / Bit 2 | Abluft an / Zuluft an | belegt |
-| d2 | vermutlich Raumtemperatur | offen |
+| d2 | vermutlich Raumtemperatur, bei Frames der Home-Assistant-Bridge der Tacho | abgeleitet |
 
 Details zu den einzelnen Bytes stehen im Web-UI unter **Byte-Karte**.
 
