@@ -214,7 +214,7 @@ void sendCommand(uint8_t cmd0, uint8_t cmd1, const uint8_t* data, uint8_t len) {
 }
 
 // ── WebSocket-Kommandos aus dem Browser ────────────────────────
-//  "level N"        → 1..4  (00 99 0N)  ⚠ experimentell (Standard-ComfoAir-SetLevel)
+//  "level N"        → 1..4  (00 99 0N)  1 = A (Abwesend), 2..4 = Stufe 1..3
 //  "tx AA BB CC …"  → Rohkommando: cmd0 cmd1 [data…] (Hex, Leerzeichen egal)
 uint8_t hexNibble(char c){
   if (c>='0'&&c<='9') return c-'0';

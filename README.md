@@ -7,8 +7,8 @@ Dieses Projekt liest die Kommunikation zwischen einer Zehnder/StorkAir ComfoAir 
 ## Funktionen
 
 - Live-Log aller Frames im Browser (dekodiert oder als Hex), mit Filtern und Export
-- Anzeige von Lüftungsstufe, Ventilatoren, Temperaturen und ComfoCool-Status
-- Byte-Karte im Web-UI, die belegte und offene Deutungen trennt
+- Anzeige von Lüftungsstufe, Betriebsart, Lüfter-Modus, Ventilatoren, Temperaturen, Komfort-Sollwert, Filter-Restwochen, Bad-Boost und ComfoCool-Status
+- Byte-Karte im Web-UI, die belegte, abgeleitete und offene Deutungen trennt
 - Firmware-Update über WLAN (OTA)
 - Nur Busknoten: Prüfsummenkontrolle, 07-Entschachtelung und Senden in Buspausen
 
@@ -61,7 +61,7 @@ Der Bus läuft mit **9600 Baud, 8N1**. Der WebSocket nutzt Port 81.
 ## Senden
 Die Knöpfe **Stufe 1 bis 3** senden das Kommando `00 A0`. Im Feld für Rohbefehle wird `cmd0 cmd1 [Daten…]` in Hex eingegeben, zum Beispiel `00 A0 04 0C 59`. Länge, Prüfsumme und Rahmen ergänzt der ESP32 selbst.
 
-Der Sketch versteht über den WebSocket zusätzlich `level N` (1 bis 4). Das nutzt `00 99` und ist ungetestet.
+Der Sketch versteht über den WebSocket zusätzlich `level N` (1 bis 4). Das nutzt `00 99` mit 1 = A (Abwesend), 2 = Stufe 1, 3 = Stufe 2 und 4 = Stufe 3.
 
 Zu beachten:
 
@@ -78,28 +78,42 @@ Zu beachten:
 
 - **Prüfsumme:** `(cmd0 + cmd1 + len + Datenbytes + 0xAD) & 0xFF`
 - **Byte-Stuffing:** Ein `07` in den Nutzdaten wird als `07 07` übertragen.
-- **Antworten:** Antwortkommando = Anfragekommando minus 1
-- **Temperaturen:** `°C = Byte / 2 - 20`
+- **Antworten:** Antwortkommando = Anfragekommando minus 1. Schreibbefehle bekommen nur ein ACK.
+- **Temperaturen:** `°C = Byte / 2 - 20`, `00` = nicht vorhanden
 
 | Anfrage | Antwort | Inhalt |
 |---|---|---|
 | `00 83` | `00 82` | Eingänge |
-| `00 85` | `00 84` | Temperaturen |
-| `00 87` | `00 86` | Ventilatoren (%) |
+| `00 85` | `00 84` | Temperaturen, Filter-Restwochen (d0) |
+| `00 87` | `00 86` | Ventilatoren (%), Tacho, Bad-Boost (d4 = `41`) |
 | `00 89` | `00 88` | Stufenvorgaben |
-| `00 8B` | `00 8A` | Parameter |
-| `00 90` | `00 8F` | Konfiguration |
+| `00 8B` | `00 8A` | Parameter: Komfort-Sollwert (d1), Filterintervall (d9) |
+| `00 90` | `00 8F` | konstant, Bedeutung offen |
 | `00 92` | `00 91` | Aktuelle Lüftungsstufe |
-| `00 AB` | `00 AA` | ComfoCool |
-| `00 AD` | `00 AC` | unbekannt |
-| `00 AF` | `00 AE` | unbekannt |
-| `00 A0` | nur ACK | Stufe setzen |
+| `00 AB` | `00 AA` | ComfoCool: Wunsch (`00 AB` d3), Temperaturen und Kompressor (`00 AA` d2, d3, d6) |
+| `00 AD` | `00 AC` | Erdwärmetauscher und Nachheizung, konstant |
+| `00 AF` | `00 AE` | Modulkennung, konstant |
+| `00 A0` | nur ACK | Stufe, Betriebsart und Lüfter-Modus setzen |
+| `00 99` | nur ACK | Stufe setzen |
+| `00 8C` | nur ACK | Stufenvorgaben schreiben, Aufbau wie `00 88` |
+| `00 8D` | nur ACK | Parameter schreiben, Aufbau wie `00 8A` |
+| `00 9B` | keine | Lebenszeichen |
 
-| Stufe | Meldung in `00 91` | Setzen mit `00 A0` |
+| Stufe | `00 91` d0 und `00 A0` d0 (Bit 0 bis 3) |
+|---|---|
+| A (Abwesend) | `01` |
+| 1 | `02` |
+| 2 | `03` |
+| 3 | `04` |
+
+In `00 A0` kommen hinzu:
+
+| Byte | Bedeutung | Status |
 |---|---|---|
-| 1 | `02` | `02` |
-| 2 | `03` | `83` |
-| 3 | `04` | `04` |
+| d0 Bit 7 | Wechselbit, kippt bei jeder Stufenwahl von Hand | abgeleitet |
+| d1 Bit 5 | gesetzt = Auto, gelöscht = Hand | abgeleitet |
+| d1 Bit 3 / Bit 2 | Abluft an / Zuluft an | belegt |
+| d2 | vermutlich Raumtemperatur, bei Frames der Home-Assistant-Bridge der Tacho | abgeleitet |
 
 Details zu den einzelnen Bytes stehen im Web-UI unter **Byte-Karte**.
 
@@ -113,9 +127,10 @@ Details zu den einzelnen Bytes stehen im Web-UI unter **Byte-Karte**.
 
 ## Offene Punkte
 
-- [ ] Bedeutung von Bit 7 bei Stufe 2 in `00 A0`
-- [ ] Umrechnung der Ventilator-Periodenwerte in Drehzahl
-- [ ] Deutung der Konfigurationsframes
+- [ ] Auto-Flag (`00 A0` d1 Bit 5) und Raumtemperatur (`00 A0` d2) am Gerät bestätigen
+- [ ] Umrechnung der Ventilator-Periodenwerte in Drehzahl bestätigen (Hypothese: `U/min = 117187,5 / Byte`)
+- [ ] Störungsmeldungen finden, Kandidaten sind `00 AA` d7 und `00 86` d8
+- [ ] Bedeutung von `00 8A` d2 bis d7, `00 8F`, `00 AB` d8 und `00 84` d8
 - [ ] Echte Authentifizierung für OTA und WebSocket
 
 ## Lizenz
