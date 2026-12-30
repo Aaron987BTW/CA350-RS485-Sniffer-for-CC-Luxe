@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__visualize__show_widget",
+      "PowerShell(Copy-Item \"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\.Projects\\\\Arduino\\\\CA350-RS485-Sniffer-for-CC-Luxe\\\\code\\\\ESP32_Sniffer\\\\index_html.h\" \"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\.Projects\\\\Arduino\\\\CA350-RS485-Sniffer-for-CC-Luxe\\\\code\\\\ESP32_BusNode\\\\index_html.h\")",
+      "PowerShell(arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 \"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\.Projects\\\\Arduino\\\\CA350-RS485-Sniffer-for-CC-Luxe\\\\code\\\\ESP32_BusNode\" 2>&1)",
+      "PowerShell(Get-ChildItem -Path \"$env:USERPROFILE\",\"$env:USERPROFILE\\\\Documents\",\"$env:USERPROFILE\\\\OneDrive\\\\Dokumente\" -Recurse -Filter \"WebSocketsServer.h\" -ErrorAction SilentlyContinue | Select-Object -First 5 FullName)",
+      "PowerShell(arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 --libraries \"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\Arduino\\\\libraries\" \"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\.Projects\\\\Arduino\\\\CA350-RS485-Sniffer-for-CC-Luxe\\\\code\\\\ESP32_BusNode\" 2>&1)",
+      "WebFetch(domain:de.aliexpress.com)",
+      "PowerShell(\\(Get-Command arduino-cli -ErrorAction SilentlyContinue\\)?.Source ?? \"not found\")",
+      "PowerShell($paths = @\\(\"$env:USERPROFILE\\\\Documents\\\\Arduino\\\\libraries\", \"$env:USERPROFILE\\\\OneDrive\\\\Dokumente\\\\Arduino\\\\libraries\"\\); foreach \\($p in $paths\\) { if \\(Test-Path $p\\) { Get-ChildItem $p -Directory | Where-Object Name -match 'WebSocket' | Select-Object -ExpandProperty FullName } })",
+      "Bash(python -c ' *)",
+      "PowerShell(arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 --libraries \"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\Arduino\\\\libraries\" --export-binaries \"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\.Projects\\\\Arduino\\\\CA350-RS485-Sniffer-for-CC-Luxe\\\\code\\\\ESP32_BusNode\" 2>&1)",
+      "PowerShell($p=\"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\.Projects\\\\Arduino\\\\CA350-RS485-Sniffer-for-CC-Luxe\\\\code\\\\ESP32_BusNode\\\\build\\\\esp32.esp32.esp32doit-devkit-v1\\\\ESP32_BusNode.ino.bin\"; Get-Item $p | Select-Object Name, @{n='KB';e={[math]::Round\\($_.Length/1KB,1\\)}}, LastWriteTime)",
+      "PowerShell($p=\"C:\\\\Users\\\\Ben\\\\OneDrive\\\\Dokumente\\\\.Projects\\\\Arduino\\\\CA350-RS485-Sniffer-for-CC-Luxe\\\\code\\\\ESP32_BusNode\\\\build\\\\esp32.esp32.esp32doit-devkit-v1\\\\ESP32_BusNode.ino.bin\"; Get-Item $p | Select-Object @{n='KB';e={[math]::Round\\($_.Length/1KB,1\\)}}, LastWriteTime)"
+    ]
+  }
+}
